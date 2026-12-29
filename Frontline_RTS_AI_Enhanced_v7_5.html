@@ -75,7 +75,7 @@ button:disabled{opacity:.4}
 <p>Capture points for manpower, build squads, and destroy the red HQ in the top right.</p>
 <p>Tap your units to select. Available cover slots appear while infantry are selected; tap a slot marker to occupy it. Tap ground to move. Tap an enemy to attack. Drag to pan, pinch to zoom. Select infantry, then tap a building (they enter by the door), a sandbag wall (3 squads) or a bush or crate (2 squads) to take cover. Hold a unit icon to see its stats; release outside the icon to cancel. Squads deselect after each order. Hold more of the 3 points to drain enemy victory points: the side that reaches 0 loses. MGs and mortars pin infantry in place. Engineers repair vehicles, capture faster and build sandbags. Green ring = heavy cover, orange = medium cover. Attack then tap ground = attack-move. Stop halts squads. Retreat sends them home to heal.</p>
 <label style="display:block;margin:10px 0">Difficulty <select id="diff" style="font-size:16px;padding:6px 10px"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="expert">Expert</option></select></label>
-<button id="go">Start</button></div>
+<button id="go">Play vs AI</button><button id="online" type="button">Online Multiplayer</button></div>
 <script>
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 let W,H;const DPR=Math.min(2,window.devicePixelRatio||1);function rs(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px'}{const c=cv.getContext('2d'),set=c.setTransform.bind(c);c.setTransform=(a,b,d,e,f,h)=>set(a*DPR,b*DPR,d*DPR,e*DPR,f*DPR,h*DPR)}addEventListener('resize',rs);rs();
@@ -722,6 +722,7 @@ document.getElementById('aia').onclick=()=>{for(const k in AIF)AIF[k]=1;aiPanel(
 document.getElementById('bs').onclick=()=>{S.sel.forEach(u=>{u.dx=null;u.atk=null;u.am=0;u.ret=0;u.qd=null;u.cs=0;u.gnd=null});S.sel.clear()};
 document.getElementById('br').onclick=()=>S.sel.forEach(u=>{const h=S.hq.p;eject(u);u.path=null;u.atk=null;u.am=0;u.in=0;u.gb=null;u.ret=1;u.sup=0;u.st=0;u.qd=null;S.sel.delete(u);u.dx=h.x+30+Math.random()*40;u.dy=h.y+(Math.random()-.5)*90});
 document.getElementById('go').onclick=()=>{DIFF=document.getElementById('diff').value;init();document.getElementById('ov').style.display='none'};
+document.getElementById('online').onclick=()=>{window.location.href='/'};
 // Input
 const ptr=new Map();let pan=0,pd=0;
 const d2=()=>{const a=[...ptr.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};

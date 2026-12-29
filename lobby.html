@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frontline RTS Lobby</title>
+<style>
+body {
+  background: #18232d;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 20px;
+}
+.panel {
+  background: #293b49;
+  padding: 20px;
+  border-radius: 12px;
+  max-width: 420px;
+  margin: 20px auto;
+}
+input, button {
+  width: 100%;
+  padding: 14px;
+  margin: 7px 0;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 7px;
+  font-size: 16px;
+}
+button {
+  background: #d49b40;
+  color: #18232d;
+  font-weight: bold;
+}
+button:disabled {
+  opacity: 0.4;
+}
+#status { color: #8ed5a0; }
+#roomCode {
+  font-size: 32px;
+  letter-spacing: 5px;
+}
+</style>
+</head>
+<body>
+
+<h2>FRONTLINE RTS</h2>
+<p>ONLINE MULTIPLAYER</p>
+
+<div class="panel">
+  <p id="status">Connecting to server...</p>
+  <input id="playerName" placeholder="Your player name">
+  <button onclick="createRoom()">CREATE ROOM</button>
+  <hr>
+  <input id="roomInput" placeholder="Enter room code">
+  <button onclick="joinRoom()">JOIN ROOM</button>
+</div>
+
+<div class="panel" id="roomPanel" hidden>
+  <p>ROOM CODE</p>
+  <div id="roomCode">------</div>
+  <button onclick="copyCode()">COPY ROOM CODE</button>
+  <h3>PLAYERS</h3>
+  <div id="players"></div>
+  <button onclick="toggleReady()">READY</button>
+  <button onclick="startMatch()">START MATCH</button>
+  <p id="roomStatus">Waiting for players...</p>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+let ready = false;
+let isHost = false;
+let currentCode = "";
+
+const statusText = document.getElementById("status");
+
+socket.on("connect", () => {
+  statusText.textContent = "Connected to server!";
+});
+
+socket.on("disconnect", () => {
+  statusText.textContent = "Disconnected. Refresh to reconnect.";
+});
+
+function playerName() {
+  return document.getElementById("playerName").value.trim()
+    || "Player";
+}
+
+function createRoom() {
+  socket.emit("createRoom", {name: playerName()}, result => {
+    if (!result.success) return alert(result.error);
+    isHost = true;
+    showRoom(result.room);
+  });
+}
+
+function joinRoom() {
+  const code = document.getElementById("roomInput").value;
+  socket.emit("joinRoom", {code, name: playerName()}, result => {
+    if (!result.success) return alert(result.error);
+    isHost = false;
+    showRoom(result.room);
+  });
+}
+
+function showRoom(room) {
+  document.getElementById("roomPanel").hidden = false;
+  updateRoom(room);
+}
+
+function updateRoom(room) {
+  currentCode = room.code;
+  document.getElementById("roomCode").textContent = room.code;
+  document.getElementById("players").innerHTML =
+    room.players.map(p =>
+      `<p>${escapeHTML(p.name)} — ${p.ready ? "READY" : "NOT READY"}</p>`
+    ).join("");
+  document.getElementById("roomStatus").textContent =
+    room.status === "playing" ? "MATCH STARTED!" :
+    room.players.length < 2 ? "Waiting for your friend..." :
+    "Both players must ready up.";
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])
+  );
+}
+
+socket.on("roomUpdate", updateRoom);
+
+function toggleReady() {
+  ready = !ready;
+  socket.emit("setReady", ready);
+  event.target.textContent = ready ? "CANCEL READY" : "READY";
+}
+
+function startMatch() {
+  socket.emit("startMatch", result => {
+    if (!result.success) alert(result.error);
+  });
+}
+
+function copyCode() {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(currentCode)
+      .then(() => alert("Room code copied!"))
+      .catch(() => alert("Room code: " + currentCode));
+  } else {
+    alert("Room code: " + currentCode);
+  }
+}
+
+socket.on("matchStarted", () => {
+  document.getElementById("roomStatus").textContent =
+    "MATCH STARTED! Battlefield synchronization is our next step.";
+});
+</script>
+</body>
+</html>

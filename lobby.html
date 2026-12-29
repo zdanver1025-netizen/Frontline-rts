@@ -94,6 +94,8 @@ function createRoom() {
   socket.emit("createRoom", {name: playerName()}, result => {
     if (!result.success) return alert(result.error);
     isHost = true;
+    localStorage.setItem("frontlineRoom", result.room.code);
+    localStorage.setItem("frontlineToken", result.token);
     showRoom(result.room);
   });
 }
@@ -103,6 +105,8 @@ function joinRoom() {
   socket.emit("joinRoom", {code, name: playerName()}, result => {
     if (!result.success) return alert(result.error);
     isHost = false;
+    localStorage.setItem("frontlineRoom", result.room.code);
+    localStorage.setItem("frontlineToken", result.token);
     showRoom(result.room);
   });
 }
@@ -155,9 +159,10 @@ function copyCode() {
   }
 }
 
-socket.on("matchStarted", () => {
-  document.getElementById("roomStatus").textContent =
-    "MATCH STARTED! Battlefield synchronization is our next step.";
+socket.on("matchStarted", data => {
+  document.getElementById("roomStatus").textContent = "MATCH STARTED! Opening battlefield...";
+  const token = localStorage.getItem("frontlineToken");
+  window.location.href = `/game?room=${encodeURIComponent(data.code)}&token=${encodeURIComponent(token || "")}`;
 });
 </script>
 </body>

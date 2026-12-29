@@ -17,6 +17,11 @@ app.get("/", (req, res) => {
   res.sendFile(__dirname + "/lobby.html");
 });
 
+// Serve the existing single-player game at a dedicated route.
+app.get("/game", (req, res) => {
+  res.sendFile(__dirname + "/Frontline_RTS_AI_Enhanced_v7_5.html");
+});
+
 function makeCode() {
   return crypto.randomBytes(3).toString("hex").toUpperCase();
 }

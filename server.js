@@ -14,11 +14,7 @@ const PORT = process.env.PORT || 3000;
 const rooms = new Map();
 
 app.get("/", (req, res) => {
-  res.send(`
-    <h1>Frontline RTS Server</h1>
-    <p>Multiplayer server is running.</p>
-    <p>Rooms: ${rooms.size}</p>
-  `);
+  res.sendFile(__dirname + "/lobby.html");
 });
 
 function makeCode() {

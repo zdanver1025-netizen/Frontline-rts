@@ -129,6 +129,30 @@ io.on("connection", socket => {
     broadcastRoom(room);
   });
 
+  // Multiplayer relay: the Allied player (room creator) is the simulation host.
+  // The Axis player sends orders to that host; the host broadcasts authoritative snapshots.
+  socket.on("gameAction", (action = {}) => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.status !== "playing" || room.players.length !== 2) return;
+    const player = room.players.find(p => p.id === socket.id);
+    if (!player || player.expired) return;
+    const side = room.players[0].token === player.token ? "p" : "e";
+    if (side !== "e") return; // Host already applies its own local orders.
+    const host = io.sockets.sockets.get(room.players[0].id);
+    if (host) host.emit("remoteGameAction", { side, action });
+  });
+
+  socket.on("gameState", (state) => {
+    const room = rooms.get(socket.data.roomCode);
+    if (!room || room.status !== "playing" || !room.players.length) return;
+    if (room.players[0].id !== socket.id) return;
+    // Limit payload size to protect the free hosting instance.
+    let encoded;
+    try { encoded = JSON.stringify(state); } catch { return; }
+    if (encoded.length > 500000) return;
+    socket.to(room.code).emit("gameState", state);
+  });
+
   socket.on("setReady", (ready) => {
     const room = rooms.get(socket.data.roomCode);
     if (!room || room.status !== "waiting") return;
